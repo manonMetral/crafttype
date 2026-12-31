@@ -42,6 +42,11 @@ import {
 
 const readJson = (folder: string, path: string) => JSON.parse(readFileSync(join(folder, path), 'utf8'));
 
+// The version the generated projects get from the catalog, read from the catalog itself so that
+// a Renovate bump of TypeScript does not break this test.
+const catalogTypescriptVersion = (): string =>
+  readJson(resourcesRoot(), 'generator/dependencies/common/package.json').devDependencies.typescript;
+
 describe('ModulesApplicationService', () => {
   const clock = () => new Date('2026-10-20T10:00:00Z');
 
@@ -369,7 +374,7 @@ describe('ModulesApplicationService', () => {
         expect(() => service.apply('typescript', { projectFolder })).toThrow(/devDependencies\.typescript/);
 
         service.apply('typescript', { projectFolder }, { onConflict: 'overwrite' });
-        expect(readJson(projectFolder, 'package.json').devDependencies.typescript).toBe('7.0.2');
+        expect(readJson(projectFolder, 'package.json').devDependencies.typescript).toBe(catalogTypescriptVersion());
       });
 
       it('applies the rest of the module when only a newer version differs', () => {
